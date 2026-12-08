@@ -1,10 +1,17 @@
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <iostream>
 #include <string>
+#include <vector>
 #include <winsock2.h>
 #include <algorithm>
 
 using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
 
 void sendInt(SOCKET s, int num) {
     num = htonl(num);
@@ -12,12 +19,15 @@ void sendInt(SOCKET s, int num) {
 }
 
 int recvInt(SOCKET s) {
-    int num;
-    int bytes = recv(s, (char*)&num, sizeof(num), MSG_WAITALL);
-
-    if(bytes <= 0)
-        return -1;
-
+    int num = 0;
+    char* p = (char*)&num;
+    int total = 0;
+    while (total < (int)sizeof(num)) {
+        int bytes = recv(s, p + total, (int)sizeof(num) - total, 0);
+        if (bytes <= 0)
+            return -1;
+        total += bytes;
+    }
     return ntohl(num);
 }
 
@@ -57,7 +67,7 @@ int main() {
 
         int count = min(windowSize, n - base);
 
-        bool ack[100] = {false};
+        vector<bool> ack(count, false);
 
         cout << "\nSending window:\n";
 

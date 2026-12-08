@@ -1,8 +1,11 @@
 
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <iostream>
 #include <string>
 #include <winsock2.h>
 using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
 
 bool sendAll(SOCKET s, char* data, int size) {
     int total = 0;

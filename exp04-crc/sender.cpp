@@ -1,4 +1,5 @@
 
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <iostream>
 #include <string>
 #include <winsock2.h>
@@ -62,7 +63,7 @@ int main() {
     string data = "";
 
     for (int i = 6; i >= 0; i--)
-        data += ((ch >> i) & 1) + '0';
+        data += (char)(((ch >> i) & 1) + '0');
 
     cout << "\nASCII Data: " << data;
 
@@ -91,7 +92,7 @@ int main() {
 
     packet += '\n';
 
-    send(clientSocket, packet.c_str(), packet.length(), 0);
+    send(clientSocket, packet.c_str(), (int)packet.length(), 0);
 
     cout << "\nPacket sent successfully!\n";
 

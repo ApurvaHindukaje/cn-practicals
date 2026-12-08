@@ -3,14 +3,18 @@
 #include <winsock2.h>
 using namespace std;
 
+#pragma comment(lib, "ws2_32.lib")
+
 int recvInt(SOCKET s) {
-    int num;
-
-    int bytes = recv(s, (char*)&num, sizeof(num), MSG_WAITALL);
-
-    if(bytes <= 0)
-        return -1;
-
+    int num = 0;
+    char* p = (char*)&num;
+    int total = 0;
+    while (total < (int)sizeof(num)) {
+        int bytes = recv(s, p + total, (int)sizeof(num) - total, 0);
+        if (bytes <= 0)
+            return -1;
+        total += bytes;
+    }
     return ntohl(num);
 }
 
@@ -30,7 +34,12 @@ int main() {
     server.sin_port = htons(8080);
     server.sin_addr.s_addr = INADDR_ANY;
 
-    bind(s, (sockaddr*)&server, sizeof(server));
+    if (bind(s, (sockaddr*)&server, sizeof(server)) == SOCKET_ERROR) {
+        cout << "Bind failed!" << endl;
+        closesocket(s);
+        WSACleanup();
+        return 1;
+    }
     listen(s, 1);
 
     cout << "Waiting for sender..." << endl;

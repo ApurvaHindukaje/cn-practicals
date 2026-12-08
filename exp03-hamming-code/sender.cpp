@@ -1,4 +1,5 @@
 
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <iostream>
 #include <string>
 #include <winsock2.h>
@@ -9,10 +10,17 @@ using namespace std;
 int main() {
 
     WSADATA wsa;
-    WSAStartup(MAKEWORD(2, 2), &wsa);
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
+        cout << "WSAStartup failed!\n";
+        return 1;
+    }
 
-    SOCKET clientSocket;
-    clientSocket = socket(AF_INET, SOCK_STREAM, 0);
+    SOCKET clientSocket = socket(AF_INET, SOCK_STREAM, 0);
+    if (clientSocket == INVALID_SOCKET) {
+        cout << "Socket creation failed!\n";
+        WSACleanup();
+        return 1;
+    }
 
     sockaddr_in server;
     server.sin_family = AF_INET;
@@ -71,7 +79,7 @@ int main() {
     string packet = "";
 
     for (int i = 1; i <= 11; i++)
-        packet += code[i] + '0';
+        packet += (char)(code[i] + '0');
 
     cout << "\nASCII Data: ";
 
@@ -97,7 +105,7 @@ int main() {
 
     packet += '\n';
 
-    send(clientSocket, packet.c_str(), packet.length(), 0);
+    send(clientSocket, packet.c_str(), (int)packet.length(), 0);
 
     cout << "\nPacket sent successfully!\n";
 

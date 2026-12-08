@@ -1,3 +1,4 @@
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <winsock2.h>
 #include <windows.h>
 #include <iostream>
@@ -39,7 +40,7 @@ int main() {
     cin >> ip;
     cout << "Enter your username: ";
     cin >> name;
-    cin.ignore();
+    cin.ignore(1000, '\n');
 
     sockaddr_in serverAddr;
     serverAddr.sin_family = AF_INET;

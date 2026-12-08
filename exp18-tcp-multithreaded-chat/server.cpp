@@ -37,9 +37,10 @@ DWORD WINAPI handleClient(LPVOID lpParam) {
 
     EnterCriticalSection(&cs);
     clients.erase(remove(clients.begin(), clients.end(), clientSock), clients.end());
+    int count = (int)clients.size();
     LeaveCriticalSection(&cs);
 
-    cout << "A client disconnected. Active clients: " << clients.size() << endl;
+    cout << "A client disconnected. Active clients: " << count << endl;
     closesocket(clientSock);
     return 0;
 }

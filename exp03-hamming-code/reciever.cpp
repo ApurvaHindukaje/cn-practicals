@@ -1,4 +1,5 @@
 
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <iostream>
 #include <string>
 #include <winsock2.h>
@@ -20,7 +21,12 @@ int main() {
     server.sin_port = htons(8080);
     server.sin_addr.s_addr = INADDR_ANY;
 
-    bind(serverSocket, (sockaddr*)&server, sizeof(server));
+    if (bind(serverSocket, (sockaddr*)&server, sizeof(server)) == SOCKET_ERROR) {
+        cout << "Bind failed!\n";
+        closesocket(serverSocket);
+        WSACleanup();
+        return 1;
+    }
     listen(serverSocket, 1);
 
     cout << "Waiting for sender...\n";
@@ -42,12 +48,22 @@ int main() {
             break;
     }
 
-    if (bytes <= 0) {
-        cout << "Connection error!\n";
+    if (bytes <= 0 || received.length() < 11) {
+        cout << "Connection error or incomplete packet!\n";
     }
     else {
 
-        received.erase(received.find('\n'));
+        size_t nl = received.find('\n');
+        if (nl != string::npos)
+            received.erase(nl);
+
+        if (received.length() < 11) {
+            cout << "Invalid Hamming code length!\n";
+            closesocket(clientSocket);
+            closesocket(serverSocket);
+            WSACleanup();
+            return 1;
+        }
 
         cout << "\nReceived Code: " << received;
 

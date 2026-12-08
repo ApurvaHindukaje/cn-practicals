@@ -156,6 +156,10 @@ int main(int argc, char* argv[]) {
         cout << "  Destination IP  : "; printIp(ip + 16); cout << endl;
 
         uint32_t l4Offset = 14 + ihlBytes;
+        if (ihlBytes < 20) {
+            cout << "[Invalid IPv4 Header Length]" << endl;
+            continue;
+        }
 
         // 3. TCP Header
         if (protocol == 6) {

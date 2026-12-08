@@ -1,7 +1,11 @@
 
+#define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
+#include <cstring>
 #include <winsock2.h>
 using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
 
 int main() {
     WSADATA wsa;
@@ -14,7 +18,12 @@ int main() {
     server.sin_port = htons(8080);
     server.sin_addr.s_addr = INADDR_ANY;
 
-    bind(s, (sockaddr*)&server, sizeof(server));
+    if (bind(s, (sockaddr*)&server, sizeof(server)) == SOCKET_ERROR) {
+        cout << "Bind failed!" << endl;
+        closesocket(s);
+        WSACleanup();
+        return 1;
+    }
     listen(s, 1);
 
     cout << "Waiting for sender..." << endl;
@@ -32,6 +41,7 @@ int main() {
 
         cout << "\nReceived: " << frame << endl;
 
+        memset(ack, 0, sizeof(ack));
         sprintf(ack, "ACK Received");
 
         send(client, ack, sizeof(ack), 0);

@@ -1,8 +1,13 @@
 
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
 #include <string>
+#include <cstring>
 #include <winsock2.h>
 using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
 
 int main() {
     WSADATA wsa;
@@ -36,12 +41,18 @@ int main() {
 
     for(int i = 1; i <= n; i++) {
 
+        memset(frame, 0, sizeof(frame));
+        memset(ack, 0, sizeof(ack));
         sprintf(frame, "Frame %d Bit %d", i, bit);
 
         cout << "\nSending: " << frame << endl;
         send(s, frame, sizeof(frame), 0);
 
-        recv(s, ack, sizeof(ack), 0);
+        int r = recv(s, ack, sizeof(ack), 0);
+        if(r <= 0) {
+            cout << "Receiver disconnected!" << endl;
+            break;
+        }
 
         cout << "Received ACK: " << ack << endl;
 

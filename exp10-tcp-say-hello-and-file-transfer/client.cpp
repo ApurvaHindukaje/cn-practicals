@@ -1,9 +1,12 @@
 
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <iostream>
 #include <fstream>
 #include <string>
 #include <winsock2.h>
 using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
 
 bool sendAll(SOCKET s, char* data, int size) {
     int total = 0;
@@ -51,12 +54,11 @@ int main() {
         cout << "Enter your choice: ";
         cin >> choice;
 
-        int netChoice = htonl(choice);
-
-        if(!sendAll(client, (char*)&netChoice, sizeof(netChoice)))
-            break;
-
         if(choice == 1) {
+
+            int netChoice = htonl(choice);
+            if(!sendAll(client, (char*)&netChoice, sizeof(netChoice)))
+                break;
 
             char msg[100] = "Hello from Client";
 
@@ -85,6 +87,10 @@ int main() {
                 continue;
             }
 
+            int netChoice = htonl(choice);
+            if(!sendAll(client, (char*)&netChoice, sizeof(netChoice)))
+                break;
+
             int size = (int)file.tellg();
             file.seekg(0, ios::beg);
 
@@ -109,6 +115,8 @@ int main() {
 
         else if(choice == 3) {
 
+            int netChoice = htonl(choice);
+            sendAll(client, (char*)&netChoice, sizeof(netChoice));
             cout << "Exiting..." << endl;
             break;
         }

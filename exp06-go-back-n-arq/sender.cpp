@@ -1,8 +1,15 @@
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <iostream>
 #include <string>
+#include <algorithm>
 #include <winsock2.h>
 using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
 
 void sendInt(SOCKET s, int num) {
     num = htonl(num);
@@ -10,8 +17,15 @@ void sendInt(SOCKET s, int num) {
 }
 
 int recvInt(SOCKET s) {
-    int num;
-    recv(s, (char*)&num, sizeof(num), MSG_WAITALL);
+    int num = 0;
+    char* p = (char*)&num;
+    int total = 0;
+    while (total < (int)sizeof(num)) {
+        int bytes = recv(s, p + total, (int)sizeof(num) - total, 0);
+        if (bytes <= 0)
+            return -1;
+        total += bytes;
+    }
     return ntohl(num);
 }
 
@@ -60,10 +74,16 @@ int main() {
         }
 
         // Receive ACKs
-        int ack;
+        int ack = base;
 
         for(int i = 0; i < count; i++) {
             ack = recvInt(s);
+            if(ack == -1) {
+                cout << "Connection lost!" << endl;
+                closesocket(s);
+                WSACleanup();
+                return 1;
+            }
             cout << "Received ACK: " << ack << endl;
         }
 

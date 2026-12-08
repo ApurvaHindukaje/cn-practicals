@@ -1,9 +1,14 @@
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <iostream>
 #include <fstream>
 #include <winsock2.h>
 #include <algorithm>
 using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
 
 bool receiveAll(SOCKET s, char* data, int size) {
     int total = 0;
@@ -28,7 +33,12 @@ int main() {
     addr.sin_port = htons(8080);
     addr.sin_addr.s_addr = INADDR_ANY;
 
-    bind(server, (sockaddr*)&addr, sizeof(addr));
+    if (bind(server, (sockaddr*)&addr, sizeof(addr)) == SOCKET_ERROR) {
+        cout << "Bind failed!" << endl;
+        closesocket(server);
+        WSACleanup();
+        return 1;
+    }
     listen(server, 1);
 
     cout << "Server waiting for client..." << endl;

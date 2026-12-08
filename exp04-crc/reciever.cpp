@@ -1,4 +1,5 @@
 
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
 #include <iostream>
 #include <string>
 #include <winsock2.h>
@@ -37,7 +38,12 @@ int main() {
     server.sin_port = htons(8080);
     server.sin_addr.s_addr = INADDR_ANY;
 
-    bind(serverSocket, (sockaddr*)&server, sizeof(server));
+    if (bind(serverSocket, (sockaddr*)&server, sizeof(server)) == SOCKET_ERROR) {
+        cout << "Bind failed!\n";
+        closesocket(serverSocket);
+        WSACleanup();
+        return 1;
+    }
 
     listen(serverSocket, 1);
 
@@ -59,12 +65,19 @@ int main() {
             break;
     }
 
-    if (bytes <= 0) {
+    if (bytes <= 0 || received.find('\n') == string::npos) {
         cout << "Connection error!\n";
     }
     else {
 
         received.erase(received.find('\n'));
+        if (received.length() < 4) {
+            cout << "Invalid packet length!\n";
+            closesocket(clientSocket);
+            closesocket(serverSocket);
+            WSACleanup();
+            return 1;
+        }
 
         cout << "\nReceived Data: " << received;
 
